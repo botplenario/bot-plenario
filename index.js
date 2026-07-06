@@ -76,9 +76,12 @@ app.post('/webhook', async (req, res) => {
     const token = await obtenerTokenPlenario();
     
     const cliente = await obtenerClientePorCuit(token, cuit);
-    const nombreCliente = cliente && cliente.Nombre ? cliente.Nombre : 'Cliente';
+    console.log('Datos cliente:', JSON.stringify(cliente));
 
     const saldo = await obtenerSaldoCtaCte(token, cuit);
+    console.log('Datos saldo:', JSON.stringify(saldo));
+
+    const nombreCliente = cliente && cliente.Nombre ? cliente.Nombre : 'Cliente';
 
     const mensaje =
       `📋 *Cuenta Corriente*\n` +
