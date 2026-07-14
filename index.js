@@ -16,11 +16,12 @@ async function obtenerTokenPlenario() {
   const respuesta = await axios.post(
     `${CONFIG.PLENARIO_URL}/PlenarioServices.svc/json/Usuarios/Login`,
     {
-      Usuario: CONFIG.PLENARIO_USUARIO,
-      Password: CONFIG.PLENARIO_PASSWORD,
+      usuario: CONFIG.PLENARIO_USUARIO,
+      password: CONFIG.PLENARIO_PASSWORD,
     }
   );
-  return respuesta.data.Token;
+  console.log('Respuesta login:', JSON.stringify(respuesta.data));
+  return respuesta.data.Token || respuesta.data.token || respuesta.data.hash;
 }
 
 async function obtenerSaldoCtaCte(token, cuit) {
@@ -74,7 +75,7 @@ app.post('/webhook', async (req, res) => {
     await enviarMensaje(chatId, `🔍 Buscando cuenta corriente del CUIT ${cuit}...`);
 
     const token = await obtenerTokenPlenario();
-    
+
     const cliente = await obtenerClientePorCuit(token, cuit);
     console.log('Datos cliente:', JSON.stringify(cliente));
 
