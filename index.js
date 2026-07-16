@@ -22,7 +22,6 @@ async function obtenerTokenPlenario() {
       TipoAutentificacion: 2,
     }
   );
-  console.log('Respuesta login:', JSON.stringify(respuesta.data));
   return respuesta.data.content.Token.Token;
 }
 
@@ -84,13 +83,13 @@ app.post('/webhook', async (req, res) => {
     const saldo = await obtenerSaldoCtaCte(token, cuit);
     console.log('Datos saldo:', JSON.stringify(saldo));
 
-    const nombreCliente = cliente && cliente.content && cliente.content.Nombre 
-      ? cliente.content.Nombre 
-      : 'Cliente';
+    const nombreCliente = cliente && cliente.content && cliente.content.nombre
+      ? cliente.content.nombre
+      : 'Cliente no encontrado';
 
-    const saldoValor = saldo && saldo.content && saldo.content.Saldo !== undefined
-      ? saldo.content.Saldo
-      : 'No disponible';
+    const saldoValor = saldo && saldo.content && saldo.content.length > 0
+      ? saldo.content[0].Saldo
+      : '0';
 
     const mensaje =
       `📋 *Cuenta Corriente*\n` +
