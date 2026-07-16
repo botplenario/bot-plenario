@@ -16,12 +16,14 @@ async function obtenerTokenPlenario() {
   const respuesta = await axios.post(
     `${CONFIG.PLENARIO_URL}/PlenarioServices.svc/json/Usuarios/Login`,
     {
-      usuario: CONFIG.PLENARIO_USUARIO,
-      password: CONFIG.PLENARIO_PASSWORD,
+      UserName: CONFIG.PLENARIO_USUARIO,
+      Password: CONFIG.PLENARIO_PASSWORD,
+      RegisterFormAutentification: true,
+      TipoAutentificacion: 2,
     }
   );
   console.log('Respuesta login:', JSON.stringify(respuesta.data));
-  return respuesta.data.Token || respuesta.data.token || respuesta.data.hash;
+  return respuesta.data.content.Token.Token;
 }
 
 async function obtenerSaldoCtaCte(token, cuit) {
@@ -82,13 +84,19 @@ app.post('/webhook', async (req, res) => {
     const saldo = await obtenerSaldoCtaCte(token, cuit);
     console.log('Datos saldo:', JSON.stringify(saldo));
 
-    const nombreCliente = cliente && cliente.Nombre ? cliente.Nombre : 'Cliente';
+    const nombreCliente = cliente && cliente.content && cliente.content.Nombre 
+      ? cliente.content.Nombre 
+      : 'Cliente';
+
+    const saldoValor = saldo && saldo.content && saldo.content.Saldo !== undefined
+      ? saldo.content.Saldo
+      : 'No disponible';
 
     const mensaje =
       `📋 *Cuenta Corriente*\n` +
       `Cliente: ${nombreCliente}\n` +
       `CUIT: ${cuit}\n` +
-      `Saldo: $${saldo.Saldo}\n` +
+      `Saldo: $${saldoValor}\n` +
       `Al: ${new Date().toLocaleDateString('es-AR')}`;
 
     await enviarMensaje(chatId, mensaje);
